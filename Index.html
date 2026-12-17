@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAYUNDO - Bibliothèque Numérique</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- CSS Personnalisé -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-white">
+
+    <!-- ================= NAVBAR ================= -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-3 px-sm-4 py-3" id="mainNav">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="showHome(); return false;">
+                <img class="brand-logo" src="LOGO/LOGO.jpg" alt="MAYUNDO Bibliothèque">
+                <span class="brand-wordmark">MAYUNDO</span>
+            </a>
+            
+            <!-- Menu affiché uniquement quand connecté -->
+            <button class="navbar-toggler" id="loggedInToggler" type="button" data-bs-toggle="collapse" data-bs-target="#loggedInNav" aria-controls="loggedInNav" aria-expanded="false" aria-label="Ouvrir le menu" style="display: none;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse d-none" id="loggedInNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-4">
+                    <li class="nav-item"><a class="nav-link active" href="#" onclick="showCollectionView('catalog')">Catalogue</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showCollectionView('ai')">Espace IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showCollectionView('schedule')">Horaire de Lecture</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showCollectionView('downloads')">Téléchargements</a></li>
+                </ul>
+            </div>
+            <div class="logged-in-actions align-items-center gap-2" id="loggedInActions" style="display: none;">
+                <button class="btn btn-outline-light btn-sm" type="button" aria-controls="settingsDrawer" aria-expanded="false" onclick="openSettingsDrawer()">
+                    <i class="bi bi-gear-fill me-1" aria-hidden="true"></i><span class="nav-action-label">Paramètres</span>
+                </button>
+                <button class="btn btn-danger btn-sm" type="button" aria-label="Déconnexion" onclick="logout()">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="nav-action-label">Déconnexion</span>
+                </button>
+            </div>
+
+            <!-- Bouton Connexion sur page d'accueil -->
+            <div id="loggedOutNav">
+                <button class="btn btn-danger fw-semibold px-3" onclick="scrollToAuth()">S'identifier</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= 1. PAGE D'ACCUEIL ================= -->
+    <div id="landingPage">
+        <header class="hero-section landing-hero d-flex align-items-center justify-content-center text-center">
+            <div class="hero-slideshow" id="heroSlideshow" aria-hidden="true"></div>
+            <div class="hero-overlay"></div>
+            <div class="container hero-content position-relative z-2 px-3">
+                <p class="hero-eyebrow">BIBLIOTHÈQUE NUMÉRIQUE</p>
+                <h1 class="hero-title fw-bold">Des livres, des savoirs et des histoires à découvrir.</h1>
+                
+                <div id="authSection" class="hero-auth-panel">
+                    <p class="hero-auth-copy">Créez votre compte avec votre adresse e-mail et un mot de passe, ou connectez-vous à votre compte existant.</p>
+                    <form id="authForm" class="row g-2 justify-content-center hero-auth-form">
+                        <div class="col-sm-4">
+                            <input type="email" id="userEmail" class="form-control form-control-lg bg-dark text-white border-secondary" placeholder="Adresse e-mail" required>
+                        </div>
+                        <div class="col-sm-4">
+                            <input type="password" id="userPassword" class="form-control form-control-lg bg-dark text-white border-secondary" placeholder="Mot de passe" minlength="8" autocomplete="current-password" required aria-label="Mot de passe(8 caractères minimum)">
+                        </div>
+                        <div class="col-sm-4 d-grid">
+                            <button type="submit" class="btn btn-danger btn-lg fw-bold">Commencer <i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </form>
+                    <div id="authMessage" class="mt-2 small text-warning" role="status" aria-live="polite"></div>
+                    <p class="hero-auth-note">Utilisez un mot de passe, différent de celui de votre messagerie.</p>
+                    <p class="hero-auth-note">Les comptes sont conservés dans ce navigateur : MAYUNDO est une démonstration, pas un service d’authentification sécurisé. N’utilisez pas de mot de passe réutilisé ni de données sensibles.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="hero-divider" aria-hidden="true"></div>
+
+        <section class="landing-section trending-section" aria-labelledby="trendingTitle">
+            <div class="container">
+                <div class="section-heading-row">
+                    <div>
+                        <h2 class="landing-section-title" id="trendingTitle">Tendances actuelles</h2>
+                        <p class="landing-section-subtitle">Les 15 livres à découvrir en ce moment.</p>
+                    </div>
+                    <div class="trending-controls" aria-label="Contrôles des livres tendance">
+                        <button class="trending-control" type="button" onclick="scrollTrending(-1)" aria-label="Afficher les livres précédents"><i class="bi bi-chevron-left"></i></button>
+                        <button class="trending-control" type="button" onclick="scrollTrending(1)" aria-label="Afficher les livres suivants"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div id="trendingGrid" class="trending-row" aria-label="15 livres tendance">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section reasons-section" aria-labelledby="reasonsTitle">
+            <div class="container">
+                <h2 class="landing-section-title" id="reasonsTitle">Encore plus de raisons de choisir</h2>
+                <div class="reason-grid">
+                    <article class="reason-card">
+                        <div class="reason-icon"><i class="bi bi-book-half" aria-hidden="true"></i></div>
+                        <h3>Une bibliothèque</h3>
+                        <p>Explorez des livres librement accessibles et découvrez de nouveaux auteursd du jours.</p>
+                    </article>
+                    <article class="reason-card">
+                        <div class="reason-icon"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></div>
+                        <h3>Des livres complets en PDF</h3>
+                        <p>Ouvrez les ouvrages dans leur intégralité et téléchargez-les pour les retrouver dans votre espace.</p>
+                    </article>
+                    <article class="reason-card">
+                        <div class="reason-icon"><i class="bi bi-headphones" aria-hidden="true"></i></div>
+                        <h3>Lisez ou écoutez</h3>
+                        <p>Choisissez la lecture à l’écran ou la synthèse vocale de votre navigateur, selon votre préférence.</p>
+                    </article>
+                    <article class="reason-card">
+                        <div class="reason-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+                        <h3>À votre propre rythme</h3>
+                        <p>Organisez vos lectures, programmez des rappels et retrouvez vos téléchargements dans votre compte.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section faq-section" aria-labelledby="faqTitle">
+            <div class="container">
+                <h2 class="landing-section-title mb-4" id="faqTitle">Foire aux questions</h2>
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+        <section class="final-signup-section text-center">
+            <div class="container">
+                <h2>Prêt à trouver votre prochain livre ?</h2>
+                <button class="btn btn-danger btn-lg fw-bold px-4" type="button" onclick="scrollToAuth()">Commencer <i class="bi bi-chevron-right ms-1"></i></button>
+            </div>
+        </section>
+        <footer class="landing-footer text-center">
+            <p class="mb-1">MAYUNDO · Une bibliothèque numérique pour tous.</p>
+            <p class="mb-0">Transparence : une personne doit vérifier les modifications avant leur publication. Des outils d’IA peuvent contribuer au code ; cette mention ne constitue pas une preuve de l’auteur de chaque ligne.</p>
+        </footer>
+    </div>
+
+    <!-- ================= 2. PAGE DE COLLECTION (CONNECTÉ) ================= -->
+    <div id="collectionPage" class="pt-5 mt-4" style="display: none;">
+        
+        <!-- Bannière de rappel d'horaire si alerte active -->
+        <div id="scheduleAlertBanner" class="container mt-3" style="display: none;">
+            <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell-fill me-2"></i><strong>Rappel:</strong> <span id="alertText"></span></span>
+                <button type="button" class="btn-close" onclick="this.parentElement.parentElement.style.display='none'"></button>
+            </div>
+        </div>
+
+        <!-- VUE A : CATALOGUE DES 14 CATÉGORIES -->
+        <div id="viewCatalog" class="container-fluid px-4 py-3">
+           
+            <div class="row g-2 align-items-center mb-3">
+                <div class="col-md">
+                    <form id="bookSearchForm" onsubmit="event.preventDefault(); searchOpenBooks(1)">
+                        <label class="visually-hidden" for="bookSearchInput">Rechercher dans les livres publics</label>
+                        <input id="bookSearchInput" class="form-control bg-black text-white border-secondary" type="search" maxlength="100" placeholder="Rechercher parmi les livres affichés sur cette page">
+                    </form>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-danger" type="button" onclick="searchOpenBooks(1)"><i class="bi bi-search me-1"></i>Rechercher</button>
+                </div>
+                <div class="col-auto">
+                    <button id="previousOpenBooksPage" class="btn btn-outline-light" type="button" onclick="changeOpenBooksPage(-1)" disabled>Précédent</button>
+                    <button id="nextOpenBooksPage" class="btn btn-outline-light" type="button" onclick="changeOpenBooksPage(1)" disabled>Suivant</button>
+                </div>
+            </div>
+            <p id="openBooksStatus" class="small text-light" role="status" aria-live="polite">Le catalogue public sera chargé à l’ouverture de votre collection.</p>
+            <!-- Barre de filtre rapide -->
+            <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom border-secondary">
+                <button class="btn btn-danger btn-sm" onclick="searchOpenBooks(1, 'ALL')">Toutes les catégories</button>
+                <div id="categoryFilterButtons" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Conteneur des rangées de catégories (14 catégories x 15 livres) -->
+            <div id="categoriesContainer"></div>
+        </div>
+
+        <!-- VUE B : ESPACE IA (RÉSUMÉ & ENTRAÎNEMENT) -->
+        <div id="viewAi" class="container py-4" style="display: none;">
+            <h2 class="fw-bold text-danger mb-3"><i class="bi bi-robot me-2"></i>Assistant IA</h2>
+            <p class="text-secondary">L’assistant répond aux questions générales grâce au modèle IA configuré. Après l’envoi d’un livre, ses passages pertinents et votre question sont transmis à ce modèle pour préparer la réponse.</p>
+            <div id="aiServiceStatus" class="alert alert-info py-2" role="status" aria-live="polite">Vérification de la connexion à l’assistant…</div>
+            <div class="alert alert-warning">
+                <p class="mb-2">Les questions et extraits utilisés par le fournisseur IA configuré dans .env sont transmis à ce fournisseur. Consultez sa politique de confidentialité et n’envoyez aucune donnée confidentielle. Les résumés et quiz locaux ne transmettent pas le texte.</p>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="aiPrivacyConsent">
+                    <label class="form-check-label" for="aiPrivacyConsent">Je comprends et j’accepte l’envoi de ma question et des extraits nécessaires au fournisseur IA.</label>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card bg-dark border-secondary text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Envoyer un livre ou un texte</h5>
+                            <label for="aiPdfFile" class="form-label">Importer un PDF depuis cet appareil</label>
+                            <input type="file" id="aiPdfFile" class="form-control bg-black text-white border-secondary mb-2" accept="application/pdf,.pdf">
+                            <div id="aiDocumentStatus" class="small text-info mb-3" role="status" aria-live="polite">Aucun livre envoyé pour le moment.</div>
+                            <label for="aiInputText" class="form-label">Ou coller un passage</label>
+                            <textarea id="aiInputText" class="form-control bg-black text-white border-secondary mb-3" rows="8" placeholder="Collez ici le passage du livre que vous souhaitez résumer ou sur lequel vous voulez vous entraîner..."></textarea>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-danger" onclick="runAiSummary()"><i class="bi bi-file-text me-1"></i> Résumer le livre</button>
+                                <button class="btn btn-outline-light" onclick="runAiTraining()"><i class="bi bi-mortarboard me-1"></i> S'entraîner (Quiz)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-dark border-secondary text-white h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Résultat</h5>
+                            <div id="aiOutput" class="p-3 bg-black rounded border border-secondary" style="min-height: 220px;">
+                                <span class="text-muted">Les réponses à vos questions, les résumés et les exercices apparaîtront ici...</span>
+                            </div>
+                            <form id="aiQuestionForm" class="mt-3">
+                                <label for="aiQuestionInput" class="form-label">Question</label>
+                                <div class="input-group">
+                                    <input type="text" id="aiQuestionInput" class="form-control bg-black text-white border-secondary" placeholder="Posez n’importe quelle question..." required>
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Envoyer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE C : HORAIRE DE LECTURE & NOTIFICATIONS -->
+        <div id="viewSchedule" class="container py-4" style="display: none;">
+            <h2 class="fw-bold text-danger mb-3"><i class="bi bi-calendar-check me-2"></i>Horaire de Lecture</h2>
+            <p class="text-secondary">Planifiez vos sessions.</p>
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <form id="scheduleForm" class="card bg-dark border-secondary p-4 text-white">
+                        <div class="mb-3">
+                            <label class="form-label">Jour de lecture</label>
+                            <select id="schedDay" class="form-select bg-black text-white border-secondary" required>
+                                <option value="Lundi">Lundi</option>
+                                <option value="Mardi">Mardi</option>
+                                <option value="Mercredi">Mercredi</option>
+                                <option value="Jeudi">Jeudi</option>
+                                <option value="Vendredi">Vendredi</option>
+                                <option value="Samedi">Samedi</option>
+                                <option value="Dimanche">Dimanche</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date précise</label>
+                            <input type="date" id="schedDate" class="form-control bg-black text-white border-secondary" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Heure de lecture</label>
+                            <input type="time" id="schedTime" class="form-control bg-black text-white border-secondary" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Enregistrer l'horaire</button>
+                    </form>
+                </div>
+                <div class="col-md-7">
+                    <div class="card bg-dark border-secondary p-4 text-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Mes programmés</h5>
+                            <button class="btn btn-sm btn-outline-warning" onclick="requestNotificationPermission()">Activer les notifications</button>
+                        </div>
+                        <ul id="scheduleList" class="list-group list-group-flush">
+                            <!-- Liste des horaires -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE D : TÉLÉCHARGEMENTS -->
+        <div id="viewDownloads" class="container py-4" style="display: none;">
+            <h2 class="fw-bold text-danger mb-3"><i class="bi bi-download me-2"></i>Livres Téléchargés</h2>
+            <p class="text-secondary">Retrouvez tous les ouvrages enregistrés.</p>
+            <div class="row row-cols-1 row-cols-md-4 g-3" id="downloadsList">
+                <!-- Livres téléchargés -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. MENU LATÉRAL PARAMÈTRES (OFFCANVAS) ================= -->
+    <div class="offcanvas offcanvas-end bg-dark text-white border-start border-secondary settings-drawer" tabindex="-1" id="settingsDrawer" aria-hidden="true" aria-labelledby="settingsDrawerTitle">
+        <div class="offcanvas-header border-bottom border-secondary settings-header">
+            <div>
+                <h5 class="offcanvas-title fw-bold text-danger" id="settingsDrawerTitle">Paramètres</h5>
+                <small class="text-dark">Votre compte et vos outils de lecture</small>
+            </div>
+            <button type="button" class="btn-close" aria-label="Fermer les paramètres" onclick="closeSettingsDrawer()"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-3">
+            <!-- Section Compte -->
+            <div class="settings-account p-3 rounded border border-secondary">
+                <h6 class="text-uppercase text-light small mb-2">Compte connecté</h6>
+                <small class="text-light">Adresse e-mail</small>
+                <p class="mb-1 fw-bold" id="settingsUserEmail">utilisateur@email.com</p>
+                <span class="badge bg-success">Accès public actif</span>
+                <p class="small text-secondary mt-2 mb-0">Les informations du compte, les rappels et les préférences restent dans le stockage de ce navigateur.</p>
+            </div>
+
+            <!-- Accès rapides demandés dans Paramètres -->
+            <button class="btn btn-outline-light text-start settings-link" type="button" onclick="showSettingsView('catalog')">
+                <i class="bi bi-grid-3x3-gap me-2 text-danger"></i> Toutes les catégories (14)
+                <small class="d-block ms-4 settings-description">Parcourir les livres classés par thème.</small>
+            </button>
+            <button class="btn btn-outline-light text-start settings-link" type="button" onclick="showSettingsView('ai')">
+                <i class="bi bi-robot me-2 text-danger"></i> IA : Résumé
+                <small class="d-block ms-4 settings-description">Résumer un texte ou créer un exercice.</small>
+            </button>
+            <button class="btn btn-outline-light text-start settings-link" type="button" onclick="showSettingsView('schedule')">
+                <i class="bi bi-clock me-2 text-danger"></i> Gérer mon Horaire
+                <small class="d-block ms-4 settings-description">Programmer.</small>
+            </button>
+            <button class="btn btn-outline-light text-start settings-link" type="button" onclick="showSettingsView('downloads')">
+                <i class="bi bi-cloud-arrow-down me-2 text-danger"></i> Mes Téléchargements
+                <small class="d-block ms-4 settings-description">PDF enregistrés.</small>
+            </button>
+            <button class="btn btn-outline-danger text-start" type="button" onclick="deleteLocalAccount()">
+                <i class="bi bi-trash me-2"></i> Supprimer mes données locales
+                <small class="d-block ms-4">Efface ce compte, ses rappels et ses préférences de ce navigateur.</small>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 4. MODALE DE LECTURE & AUDIOBOOK ================= -->
+    <div class="modal fade" id="readerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="modalBookTitle">Titre du Livre</h5>
+                        <small class="text-danger" id="modalBookCategory">Catégorie</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="stopAudio()"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Barre de contrôle Audio (Synthèse vocale) -->
+                    <div class="p-3 mb-3 bg-black rounded border border-secondary d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <i class="bi bi-headphones text-danger fs-4 me-2"></i>
+                            <span class="fw-semibold">Mode Lecture Audio :</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-danger btn-sm" onclick="playBookAudio()"><i class="bi bi-play-fill"></i> Écouter</button>
+                            <button class="btn btn-outline-light btn-sm" onclick="pauseBookAudio()"><i class="bi bi-pause-fill"></i> Pause</button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="stopAudio()"><i class="bi bi-stop-fill"></i> Arrêter</button>
+                        </div>
+                    </div>
+
+                    <!-- PDF intégral, toutes les pages -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Ouvrage intégral</strong>
+                            <span class="small text-secondary" id="bookFormatLabel">PDF complet · toutes les pages</span>
+                    </div>
+                    <iframe id="bookPdfViewer" class="pdf-reader-frame" title="Lecture complète du livre PDF"></iframe>
+                        <div id="bookSourceNotice" class="book-source-notice" style="display: none;">
+                            <p class="mb-1">Ce livre a été préparé à partir du texte source de Project Gutenberg. Les droits et conditions de redistribution peuvent varier selon le pays : consultez la fiche du livre et la <a href="https://www.gutenberg.org/license" target="_blank" rel="noopener">licence Project Gutenberg</a>.</p>
+                            <a id="bookSourceLink" href="https://www.gutenberg.org" target="_blank" rel="noopener">Source Project Gutenberg</a>
+                        </div>
+                        <pre id="bookTextViewer" class="book-text-viewer" style="display: none;"></pre>
+                    <div id="bookLoadStatus" class="small text-secondary mt-2" role="status" aria-live="polite"></div>
+                </div>
+                <div class="modal-footer border-secondary justify-content-between">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-light" id="openPdfBtn" target="_blank" rel="noopener">
+                            <i class="bi bi-box-arrow-up-right me-1"></i><span>Ouvrir le PDF</span>
+                        </a>
+                        <button class="btn btn-outline-info" id="downloadBookBtn"><i class="bi bi-download me-1"></i><span>Télécharger le PDF</span></button>
+                    </div>
+                    <button class="btn btn-secondary" data-bs-dismiss="modal" onclick="stopAudio()">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="books-data.js"></script>
+    <script src="open-books-data.js"></script>
+    <!-- Logique JS -->
+    <script src="app.js"></script>
+</body>
+</html>
